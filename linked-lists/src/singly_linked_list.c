@@ -16,18 +16,29 @@ static node_sll *alloc_node(int data) {
     return node;
 }
 
+static singly_linked_list *alloc_list() {
+    singly_linked_list *list = malloc(sizeof(*list));
+    if (list == NULL) {
+        return NULL;
+    }
+    
+    list->head = NULL;
+    return list;
+}
+
 singly_linked_list *init_list(int first_node_data) {
     node_sll *node = alloc_node(first_node_data);
     if (node == NULL) {
         return NULL;
     }
 
-    singly_linked_list *list = malloc(sizeof(*list));
+    singly_linked_list *list = alloc_list();
+
     if (list == NULL) {
         free(node);
         return NULL;
     }
-    
+
     list->head = node;
     return list;
 }
