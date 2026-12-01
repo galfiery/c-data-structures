@@ -3,6 +3,10 @@
 
 int main(void) {
     singly_linked_list *list = init_list(32);
-    printf("%d", get_head_data(list));
+    append_node(list, 8);
+    append_node(list, 12);
+    prepend_node(list, 21);
+    prepend_node(list, 56);
+    print_list(list);
     destroy_list(list);
 }

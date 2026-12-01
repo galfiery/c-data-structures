@@ -1,5 +1,6 @@
 #include "singly_linked_list.h"
 #include <stdlib.h>
+#include <stdio.h>
 
 typedef struct node_sll {
     int data;
@@ -27,19 +28,19 @@ static singly_linked_list *alloc_list() {
 }
 
 singly_linked_list *init_list(int first_node_data) {
-    node_sll *node = alloc_node(first_node_data);
-    if (node == NULL) {
-        return NULL;
-    }
-
     singly_linked_list *list = alloc_list();
 
     if (list == NULL) {
-        free(node);
         return NULL;
     }
 
-    list->head = node;
+    append_node(list, first_node_data);
+
+    if (list->head == NULL) {
+        free(list);
+        return NULL;
+    }
+
     return list;
 }
 
@@ -71,14 +72,43 @@ void prepend_node(singly_linked_list *list, int data) {
     list->head = nb;
 }
 
-int get_head_data(singly_linked_list *list) {
+void append_node(singly_linked_list *list, int data) {
     if (list == NULL) {
-        return -1;
+        return;
     }
 
-    if (list->head == NULL) {
-        return -1;
+    node_sll *nb = alloc_node(data);
+
+    if (nb == NULL) {
+        return;
     }
 
-    return list->head->data;
+    node_sll *node = list->head;
+
+    if (node == NULL) {
+        list->head = nb;
+        return;
+    }
+
+    while(node->next != NULL) {
+        node = node->next;
+    }
+
+    node->next = nb;
+}
+
+void print_list(singly_linked_list *list) {
+    if (list == NULL) {
+        return;
+    }
+
+    node_sll *head = list->head;
+    if (head == NULL) {
+        return;
+    }
+
+    while (head != NULL) {
+        printf("%d \n", head->data);
+        head = head->next;
+    }
 }
