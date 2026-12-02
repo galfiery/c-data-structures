@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 int main(void) {
-    singly_linked_list *singly_list = sll_create(32);
+    singly_linked_list *singly_list = sll_create();
     doubly_linked_list *doubly_list = dll_create(78);
 
     printf("--- Signly linked list --- \n");

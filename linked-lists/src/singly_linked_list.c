@@ -28,7 +28,7 @@ static node_sll *create_node(int data) {
  * Returns NULL if memory allocation fails.
  * Complexity: O(1).
  */
-static singly_linked_list *sll_create(void) {
+singly_linked_list *sll_create(void) {
     singly_linked_list *list = malloc(sizeof(*list));
     if (list == NULL) {
         return NULL;
@@ -58,7 +58,7 @@ bool sll_prepend(singly_linked_list *list, int data) {
     
     node_sll *new_node = create_node(data);
 
-    if (new_node) {
+    if (new_node == NULL) {
         return false;
     }
 
