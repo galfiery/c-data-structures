@@ -2,11 +2,11 @@
 #include <stdio.h>
 
 int main(void) {
-    singly_linked_list *list = init_list(32);
-    append_node(list, 8);
-    append_node(list, 12);
-    prepend_node(list, 21);
-    prepend_node(list, 56);
-    print_list(list);
-    destroy_list(list);
+    singly_linked_list *list = sll_create(32);
+    sll_append(list, 8);
+    sll_append(list, 12);
+    sll_prepend(list, 21);
+    sll_prepend(list, 56);
+    sll_print(list);
+    sll_destroy(list);
 }

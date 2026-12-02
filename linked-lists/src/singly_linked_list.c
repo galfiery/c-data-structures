@@ -7,7 +7,7 @@ typedef struct node_sll {
     struct node_sll *next;
 } node_sll;
 
-static node_sll *alloc_node(int data) {
+static node_sll *create_node(int data) {
     node_sll *node = malloc(sizeof(*node));
     if (node == NULL) {
         return NULL;
@@ -17,7 +17,7 @@ static node_sll *alloc_node(int data) {
     return node;
 }
 
-static singly_linked_list *alloc_list() {
+static singly_linked_list *create_empty_list() {
     singly_linked_list *list = malloc(sizeof(*list));
     if (list == NULL) {
         return NULL;
@@ -27,14 +27,14 @@ static singly_linked_list *alloc_list() {
     return list;
 }
 
-singly_linked_list *init_list(int first_node_data) {
-    singly_linked_list *list = alloc_list();
+singly_linked_list *sll_create(int first_node_data) {
+    singly_linked_list *list = create_empty_list();
 
     if (list == NULL) {
         return NULL;
     }
 
-    append_node(list, first_node_data);
+    sll_append(list, first_node_data);
 
     if (list->head == NULL) {
         free(list);
@@ -44,7 +44,7 @@ singly_linked_list *init_list(int first_node_data) {
     return list;
 }
 
-void destroy_list(singly_linked_list *list) {
+void sll_destroy(singly_linked_list *list) {
     if (list == NULL) {
         return;
     }
@@ -57,12 +57,12 @@ void destroy_list(singly_linked_list *list) {
     free(list);
 }
 
-void prepend_node(singly_linked_list *list, int data) {
+void sll_prepend(singly_linked_list *list, int data) {
     if (list == NULL) {
         return;
     }
     
-    node_sll *nb = alloc_node(data);
+    node_sll *nb = create_node(data);
 
     if (nb == NULL) {
         return;
@@ -72,12 +72,12 @@ void prepend_node(singly_linked_list *list, int data) {
     list->head = nb;
 }
 
-void append_node(singly_linked_list *list, int data) {
+void sll_append(singly_linked_list *list, int data) {
     if (list == NULL) {
         return;
     }
 
-    node_sll *nb = alloc_node(data);
+    node_sll *nb = create_node(data);
 
     if (nb == NULL) {
         return;
@@ -97,7 +97,7 @@ void append_node(singly_linked_list *list, int data) {
     node->next = nb;
 }
 
-void print_list(singly_linked_list *list) {
+void sll_print(singly_linked_list *list) {
     if (list == NULL) {
         return;
     }
