@@ -7,6 +7,11 @@ typedef struct node_sll {
     struct node_sll *next;
 } node_sll;
 
+/**
+ * Allocates an unlinked node holding data.
+ * Returns NULL if memory allocation fails.
+ * Complexity: O(1).
+ */
 static node_sll *create_node(int data) {
     node_sll *node = malloc(sizeof(*node));
     if (node == NULL) {
@@ -17,6 +22,11 @@ static node_sll *create_node(int data) {
     return node;
 }
 
+/**
+ * Allocates a list with no nodes.
+ * Returns NULL if memory allocation fails.
+ * Complexity: O(1).
+ */
 static singly_linked_list *create_empty_list() {
     singly_linked_list *list = malloc(sizeof(*list));
     if (list == NULL) {

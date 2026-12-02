@@ -8,37 +8,35 @@ typedef struct singly_linked_list {
 } singly_linked_list;
 
 /**
- * Creates a list containing a single node that holds first_node_data.
+ * Creates a list with a single node holding first_node_data.
  * Returns NULL if memory allocation fails.
- * The caller must release the list with sll_destroy.
+ * Complexity: O(1).
  */
 singly_linked_list *sll_create(int first_node_data);
 
 /**
  * Frees the list and all of its nodes.
- * The list pointer must not be used after this call.
- * Does nothing if list is NULL.
+ * Complexity: O(n).
  */
 void sll_destroy(singly_linked_list *list);
 
 /**
- * Inserts a new node holding data at the beginning of the list. O(1).
- * Does nothing if list is NULL; if memory allocation fails,
- * the list is left unchanged.
+ * Inserts a new node holding data at the beginning of the list.
+ * Does nothing if list is NULL or memory allocation fails.
+ * Complexity: O(1).
  */
 void sll_prepend(singly_linked_list *list, int data);
 
 /**
- * Inserts a new node holding data at the end of the list. O(n).
- * Does nothing if list is NULL; if memory allocation fails,
- * the list is left unchanged.
+ * Inserts a new node holding data at the end of the list.
+ * Does nothing if list is NULL or memory allocation fails.
+ * Complexity: O(n).
  */
 void sll_append(singly_linked_list *list, int data);
 
 /**
- * Prints the value of each node to standard output, one per line,
- * from head to tail.
- * Prints nothing if list is NULL or empty.
+ * Prints the value of each node, one per line, from head to tail.
+ * Complexity: O(n).
  */
 void sll_print(singly_linked_list *list);
 
