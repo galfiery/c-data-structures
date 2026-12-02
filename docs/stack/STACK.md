@@ -1,102 +1,98 @@
 # Stack
 
-A **stack** is a collection that follows the **LIFO** rule (*Last In, First Out*): the last element pushed is the first one popped. You can only work on one end, called the **top**, like a pile of plates.
+A **stack** follows the **LIFO** rule (*Last In, First Out*): the last element added is the first one removed. You can only work on one end, the **top**.
 
-This stack is built on top of the [singly linked list](../linked-lists/SINGLY-LINKED-LIST.md). The **top of the stack is the head of the list**, because the head is the only end where a singly linked list can insert and remove in O(1).
+Think of a pile of plates: you add and take plates only from the top.
 
-## Layout
+## Structure
 
-`stack` is an **opaque type**: users only see the functions in the header, while the struct is defined in the source file. It holds the underlying list and a `size` counter.
+After pushing 10, then 20, then 30:
 
-```mermaid
-flowchart LR
-    S["stack<br/>list | size: 3"] --> L["list<br/>head"]
-    L --> A["data: 30<br/>next<br/>(top)"]
-    A --> B["data: 20<br/>next"]
-    B --> C["data: 10<br/>next<br/>(bottom)"]
-    C --> N(["NULL"])
 ```
-
-Pushing 10, then 20, then 30 leaves 30 on top: the most recent element is always at the head.
+        +----+
+top --> | 30 |   last in, first out
+        +----+
+        | 20 |
+        +----+
+        | 10 |   first in, last out
+        +----+
+```
 
 ## Operations
 
-| Function | What it does |
+### Push: add on top (`stack_push`)
+
+```
+     Before               After push 40
+
+                               +----+
+                       top --> | 40 |   new
+        +----+                 +----+
+top --> | 30 |                 | 30 |
+        +----+                 +----+
+        | 20 |                 | 20 |
+        +----+                 +----+
+        | 10 |                 | 10 |
+        +----+                 +----+
+```
+
+### Pop: remove from the top (`stack_pop`)
+
+The removed value is given back through `out`.
+
+```
+     Before                After pop
+
+        +----+
+top --> | 40 |                          out = 40
+        +----+                 +----+
+        | 30 |         top --> | 30 |
+        +----+                 +----+
+        | 20 |                 | 20 |
+        +----+                 +----+
+        | 10 |                 | 10 |
+        +----+                 +----+
+```
+
+### Peek: read the top (`stack_peek`)
+
+Copies the top value into `out`. The stack does not change.
+
+### What if the stack is empty?
+
+Pop and peek return `false` and leave `out` unchanged. Always check the result:
+
+```c
+int out;
+if (stack_pop(s, &out)) {
+    printf("%d\n", out);
+}
+```
+
+## How it works inside
+
+The stack uses a [singly linked list](../linked-lists/SINGLY-LINKED-LIST.md), plus a `size` counter. The **top of the stack is the head of the list**:
+
+```
+head --> [30] --> [20] --> [10] --> NULL
+         top              bottom
+```
+
+Why the head? Because adding and removing there is O(1).
+
+| Stack | List |
 |---|---|
-| `stack_create(void)` | Allocates an empty stack. Returns `NULL` on allocation failure |
-| `stack_destroy(s)` | Frees the list, all of its nodes and the stack |
-| `stack_push(s, value)` | Puts `value` on top |
-| `stack_pop(s, &out)` | Removes the top and writes it to `out` |
-| `stack_peek(s, &out)` | Writes the top to `out` without removing it |
-| `stack_is_empty(s)` | `true` if the stack has no elements |
-| `stack_size(s)` | Number of elements |
-| `stack_print(s)` | Prints the elements from top to bottom (for debugging) |
+| Push | `sll_prepend` |
+| Pop | `sll_remove_head` |
+| Peek | `sll_get_head` |
 
-### Push
-
-`stack_push` is a **prepend** on the list (`sll_prepend`): the new node becomes the head, so it becomes the new top. `size` grows by one only if the insertion succeeds.
-
-```mermaid
-flowchart LR
-    L["list<br/>head"] -. "head = new" .-> X["data: 40 (new top)<br/>next"]
-    X -- "new.next = old top" --> A["data: 30<br/>next"]
-    A --> B["data: 20<br/>next"] --> N(["NULL"])
-```
-
-### Pop
-
-`stack_pop` removes the head of the list (`sll_remove_head`) and gives its value back through `out`. `size` shrinks by one only if a node was actually removed.
-
-```mermaid
-flowchart LR
-    L["list<br/>head"] -. "head = head.next" .-> B["data: 20<br/>next<br/>(new top)"]
-    L -- "old link" --> A["data: 30<br/>(popped, out = 30)"]
-    A --> B
-    B --> N(["NULL"])
-    style A stroke-dasharray: 5 5
-```
-
-Popping the last element leaves `head` as `NULL`: the stack is empty again.
-
-### Peek
-
-`stack_peek` reads the head's value (`sll_get_head`) without changing anything.
-
-### Underflow
-
-Popping or peeking an **empty** stack is called *underflow*. Here it is not an error that crashes the program: the function returns `false` and leaves `*out` unchanged, so the caller can check the result.
-
-```mermaid
-flowchart LR
-    P["stack_pop(s, &out)"] --> Q{"stack empty?"}
-    Q -- yes --> F["return false<br/>out unchanged"]
-    Q -- no --> T["out = top value<br/>remove top, size - 1<br/>return true"]
-```
-
-### Size
-
-The stack keeps a `size` counter, updated on every successful push and pop. Thanks to it `stack_size` is **O(1)**, instead of the O(n) walk it would take to count the list's nodes.
+The `size` counter is updated at every successful push and pop, so `stack_size` does not need to count the nodes.
 
 ## Complexity
 
-| Operation | Time | Notes |
+| Operation | Time | Why |
 |---|---|---|
-| Push | O(1) | Prepend on the list |
-| Pop | O(1) | Remove the list's head |
-| Peek | O(1) | Read the list's head |
-| Is empty | O(1) | |
+| Push / pop / peek | O(1) | Only touch the top |
+| Is empty | O(1) | Checks the head |
 | Size | O(1) | Stored counter |
-| Print | O(n) | Walks top to bottom |
-| Destroy | O(n) | Every node is freed |
-| Extra memory per element | 1 pointer | The node's `next` |
-
-## Alternative: dynamic array
-
-A stack can also be built on a **dynamic array** with the top at the last used index. Push and pop are still O(1) (push is *amortized* O(1), because the array is occasionally reallocated to grow). The array uses less memory per element and is more cache friendly, since elements are contiguous. The linked list never needs to reallocate, but every push is a separate allocation.
-
-| | Linked list | Dynamic array |
-|---|---|---|
-| Push | O(1) | O(1) amortized |
-| Pop / peek | O(1) | O(1) |
-| Memory per element | value + 1 pointer | value only (plus unused capacity) |
-| Allocations | One per push | Only when the array grows |
+| Print / destroy | O(n) | Visits every element |

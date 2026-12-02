@@ -1,109 +1,101 @@
 # Singly Linked List
 
-A **singly linked list** is a sequence of nodes where each node stores a value and a pointer to the **next** node. The list itself only keeps a pointer to the first node, the **head**. The last node points to `NULL`.
+A **singly linked list** is a chain of nodes. Each node holds a value and a pointer to the **next** node. The list only remembers the first node, called the **head**.
 
-Nodes are allocated one by one on the heap, so the list grows and shrinks freely, but there is no random access: to reach the *i*-th element you have to walk from the head.
+Think of a treasure hunt: each clue tells you where the next one is, and you can only start from the first.
 
-## Node layout
+## How to read the diagrams
 
-Each node holds `data` and `next`. The list holds only `head`.
-
-```mermaid
-flowchart LR
-    L["list<br/>head"] --> A
-    A["data: 10<br/>next"] --> B["data: 20<br/>next"]
-    B --> C["data: 30<br/>next"]
-    C --> N(["NULL"])
+```
+[10]     a node holding the value 10
+-->      a pointer
+NULL     the end of the list
 ```
 
-Links go in **one direction only**: from a node you can reach its successor, never its predecessor.
+## Structure
 
-## Insertion
-
-### First node into an empty list
-
-When the list is empty, `head` is `NULL`. The new node becomes the head and its `next` stays `NULL`.
-
-```mermaid
-flowchart LR
-    subgraph Before
-        L1["list<br/>head"] --> N1(["NULL"])
-    end
-    subgraph After
-        L2["list<br/>head"] --> X["data: 10<br/>next"] --> N2(["NULL"])
-    end
+```
+head --> [10] --> [20] --> [30] --> NULL
 ```
 
-### Prepend (insert at the head)
+- Links go **one way only**: from a node you can reach the next one, never the previous one.
+- To reach a node you must always walk from the head.
+- In an empty list, `head` is `NULL`:
 
-1. The new node's `next` points to the current head.
+```
+head --> NULL
+```
+
+## Operations
+
+### Prepend: add at the beginning (`sll_prepend`)
+
+```
+Before:  head --> [10] --> [20] --> NULL
+
+After:   head --> [5] --> [10] --> [20] --> NULL
+                  new
+```
+
+1. The new node points to the old head.
 2. `head` points to the new node.
 
-Only two pointers change, no traversal is needed: **O(1)**. The same two steps also work on an empty list, because the new node's `next` just becomes `NULL`.
+No walking needed: **O(1)**. It works on an empty list too.
 
-```mermaid
-flowchart LR
-    L["list<br/>head"] -. "2. head = new" .-> X["data: 5 (new)<br/>next"]
-    X -- "1. new.next = old head" --> A["data: 10<br/>next"]
-    A --> B["data: 20<br/>next"] --> N(["NULL"])
+### Append: add at the end (`sll_append`)
+
+```
+Before:  head --> [10] --> [20] --> NULL
+
+After:   head --> [10] --> [20] --> [30] --> NULL
+                                    new
 ```
 
-### Append (insert at the tail)
+1. Walk from the head to the last node.
+2. The last node points to the new node.
 
-The list has no `tail` pointer, so you must **walk from the head to the last node** (the one whose `next` is `NULL`), then link the new node after it. The walk makes append **O(n)**.
+The walk makes it **O(n)**. If the list is empty, the new node becomes the head.
 
-```mermaid
-flowchart LR
-    L["list<br/>head"] --> A["data: 10<br/>next"]
-    A --> B["data: 20<br/>next<br/>(last node, found by walking)"]
-    B -. "last.next = new" .-> X["data: 30 (new)<br/>next"]
-    X --> N(["NULL"])
+### Delete by value (`sll_delete_node`)
+
+Example: delete 20.
+
+```
+Before:  head --> [10] --> [20] --> [30] --> NULL
+                  prev    current
+
+After:   head --> [10] --> [30] --> NULL
 ```
 
-If the list is empty there is no last node: the new node simply becomes the head.
+1. Walk until `current` holds the value, remembering the node before it in `prev`.
+2. Make `prev` skip the node: `prev->next = current->next`.
+3. Free `current`.
 
-## Deletion by value
+**O(n)**, because the node must be found first. If the value is not there, it returns `false`.
 
-To remove a node you must make its **predecessor** skip over it. Since nodes do not know their predecessor, you keep a `prev` pointer while traversing.
+Deleting the **head** is a special case, because there is no node before it. Just move `head` forward. Example: delete 10.
 
-1. Walk the list with `current`, remembering the previous node in `prev`.
-2. Stop when `current` holds the value (or reaches `NULL`: value not found).
-3. Unlink: `prev.next = current.next`.
-4. Free `current`.
+```
+Before:  head --> [10] --> [20] --> NULL
 
-```mermaid
-flowchart LR
-    L["list<br/>head"] --> A["data: 10<br/>(prev)"]
-    A -. "prev.next = current.next" .-> C["data: 30<br/>next"]
-    A -- "old link" --> B["data: 20<br/>(current, to delete)"]
-    B --> C
-    C --> N(["NULL"])
-    style B stroke-dasharray: 5 5
+After:   head --> [20] --> NULL
 ```
 
-**Special case: deleting the head.** The head has no predecessor, so instead of updating `prev.next` you update `head` itself: `head = head.next`. If it was the only node, `head` becomes `NULL` and the list is empty.
+### Remove the head (`sll_remove_head`)
 
-```mermaid
-flowchart LR
-    L["list<br/>head"] -. "head = head.next" .-> B["data: 20<br/>next"]
-    L -- "old link" --> A["data: 10<br/>(to delete)"]
-    A --> B
-    B --> N(["NULL"])
-    style A stroke-dasharray: 5 5
-```
+Moves `head` to the next node, frees the old one and gives its value back through `out`. No search needed: **O(1)**.
 
-**Why deletion is O(n).** The unlink itself is O(1), just one pointer change. The cost is in *finding* the node and, above all, its predecessor. Even if you already had a pointer to the node to delete, you would still need to walk from the head to find the node before it. A doubly linked list removes this limitation.
+### Destroy (`sll_destroy`)
+
+Frees the nodes one by one, then the list. Each node's `next` must be saved **before** freeing the node.
 
 ## Complexity
 
-| Operation | Time | Notes |
+| Operation | Time | Why |
 |---|---|---|
-| Access / search by value | O(n) | Must walk from the head |
-| Prepend | O(1) | Only `head` and the new node change |
-| Append | O(n) | Must walk to the last node (no `tail` pointer) |
-| Delete by value | O(n) | Search with `prev`, then O(1) unlink |
-| Delete given a node pointer | O(n) | The predecessor must still be found |
-| Destroy | O(n) | Every node is freed |
-| Extra memory per node | 1 pointer | `next` |
-
-Keeping a `tail` pointer would make append O(1), but deleting the last node would still be O(n), because the new tail is its predecessor.
+| Prepend | O(1) | Only touches the head |
+| Append | O(n) | Walks to the last node |
+| Search / delete by value | O(n) | Walks from the head |
+| Read / remove the head | O(1) | Only touches the head |
+| Is empty | O(1) | Checks the head |
+| Print / destroy | O(n) | Visits every node |

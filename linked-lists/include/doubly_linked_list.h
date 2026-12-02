@@ -11,11 +11,11 @@ typedef struct doubly_linked_list {
 } doubly_linked_list;
 
 /**
- * Creates a list with a single node holding first_node_data.
+ * Creates an empty list.
  * Returns NULL if memory allocation fails.
  * Complexity: O(1).
  */
-doubly_linked_list *dll_create(int first_node_data);
+doubly_linked_list *dll_create(void);
 
 /**
  * Frees the list and all of its nodes.
@@ -49,5 +49,27 @@ void dll_print(doubly_linked_list *list);
  * Complexity: O(n).
  */
 bool dll_delete_node(doubly_linked_list *list, int data);
+
+/**
+ * Removes the first node of the list and stores its data in *out.
+ * Returns true if a node was removed, false if list or out is NULL,
+ * or the list is empty. On failure, *out is left unchanged.
+ * Complexity: O(1).
+ */
+bool dll_remove_head(doubly_linked_list *list, int *out);
+
+/**
+ * Stores the data of the first node in *out without removing the node.
+ * Returns true on success, false if list or out is NULL, or the list
+ * is empty. On failure, *out is left unchanged.
+ * Complexity: O(1).
+ */
+bool dll_get_head(const doubly_linked_list *list, int *out);
+
+/**
+ * Returns true if the list has no nodes or is NULL, false otherwise.
+ * Complexity: O(1).
+ */
+bool dll_is_empty(const doubly_linked_list *list);
 
 #endif

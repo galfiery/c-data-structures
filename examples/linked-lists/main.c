@@ -4,7 +4,7 @@
 
 int main(void) {
     singly_linked_list *singly_list = sll_create();
-    doubly_linked_list *doubly_list = dll_create(78);
+    doubly_linked_list *doubly_list = dll_create();
 
     printf("--- Signly linked list --- \n");
 
@@ -22,6 +22,7 @@ int main(void) {
 
     printf("--- Doubly linked list --- \n");
 
+    dll_append(doubly_list, 78);
     dll_append(doubly_list, 28);
     dll_prepend(doubly_list, 87);
     dll_prepend(doubly_list, 34);

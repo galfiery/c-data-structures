@@ -43,6 +43,8 @@ Each note explains a data structure conceptually, with diagrams of its layout an
   - [Doubly linked list](docs/linked-lists/DOUBLY-LINKED-LIST.md)
 - **Stack**
   - [Stack](docs/stack/STACK.md)
+- **Queue**
+  - [Queue](docs/queue/QUEUE.md)
 
 ## Requirements
 
@@ -59,16 +61,16 @@ make          # build all modules and example programs
 make clean    # remove build artifacts
 ```
 
-Each example is compiled into an executable next to its source file, and can be run with:
+Each example is compiled into an executable under `build/examples/<module>/`, and can be run with:
 
 ```sh
-./examples/<module>/main.exe
+./build/examples/<module>/main.exe
 ```
 
 Notes:
 
 - Code is compiled with `-Wall -Wextra -Wpedantic -Werror -std=c17`, so **any warning fails the build**.
-- Object files are placed in `build/`. Executables use the `.exe` extension on every platform. Both are ignored by git.
+- Object files and executables are placed in `build/`, which is ignored by git. Executables use the `.exe` extension on every platform.
 
 ## How the build works
 
@@ -76,9 +78,9 @@ The `Makefile` is generic and does not need to be rewritten for each new data st
 
 1. The `MODULES` variable lists the modules in the project.
 2. Example programs are discovered automatically by looking for `examples/*/main.c`.
-3. For each module, a template generates the rules to compile its sources into `build/<module>/`, compile its example, and link them together into `examples/<module>/main.exe`.
+3. For each module, a template generates the rules to compile its sources into `build/<module>/`, compile its example, and link them together into `build/examples/<module>/main.exe`.
 
-Each module's `include/` folder is added to the include path, so headers can be included directly by name.
+Each module's `include/` folder, along with those of the modules listed in `<module>_DEPS`, is added to the include path, so headers can be included directly by name.
 
 ## Adding a new module
 
@@ -89,7 +91,7 @@ Each module's `include/` folder is added to the include path, so headers can be 
    └── src/<module>.c
    ```
 2. Add an example program in `examples/<module>/main.c`. The folder name must match the module name.
-3. Add the module to the `MODULES` variable in the `Makefile`.
+3. Add the module to the `MODULES` variable in the `Makefile`. If it depends on other modules, also list them in `<module>_DEPS` (e.g. `queue_DEPS := linked-lists`).
 4. Run `make`.
 5. Optionally, add a study note in `docs/<module>/` and link it in the [Documentation](#documentation) section.
 

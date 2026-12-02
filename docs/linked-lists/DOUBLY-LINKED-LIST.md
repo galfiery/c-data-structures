@@ -1,169 +1,149 @@
 # Doubly Linked List
 
-A **doubly linked list** is a sequence of nodes where each node stores a value and two pointers: **prev** to the previous node and **next** to the next one. The list keeps pointers to both ends, the **head** and the **tail**.
+A **doubly linked list** is a chain of nodes linked in **both directions**. Each node holds a value, a pointer to the **next** node and a pointer to the **previous** one. The list remembers both ends: the **head** (first node) and the **tail** (last node).
 
-Compared with a singly linked list, every node costs one extra pointer, but in return the list can be walked in both directions, both ends can be reached in O(1), and a node can be unlinked without searching for its predecessor.
+Think of a train: from each car you can move forward or backward, and you can board from either end.
 
-## Node layout
+## How to read the diagrams
 
-Each node holds `prev`, `data` and `next`. The list holds `head` and `tail`. The first node's `prev` and the last node's `next` are `NULL`.
-
-```mermaid
-flowchart LR
-    H["list.head"] --> A
-    T["list.tail"] --> C
-    A["prev | 10 | next"] <--> B["prev | 20 | next"]
-    B <--> C["prev | 30 | next"]
-    A -. prev .-> N1
-    C -. next .-> N2(["NULL"])
+```
+[10]     a node holding the value 10
+<-->     two neighbours linked both ways ("next" and "prev")
+NULL     no node on that side
+^        the node that "head" or "tail" points to
 ```
 
-Every pair of neighbours is linked **both ways**: if `a.next == b` then `b.prev == a`. Every operation must keep this invariant.
+## Structure
 
-## Insertion
-
-### First node into an empty list
-
-In an empty list both `head` and `tail` are `NULL`. The new node is at the same time the first and the last node, so **both** `head` and `tail` point to it, and its `prev` and `next` stay `NULL`.
-
-```mermaid
-flowchart LR
-    subgraph Before
-        H1["head"] --> N1(["NULL"])
-        T1["tail"] --> N1
-    end
-    subgraph After
-        H2["head"] --> X["prev | 10 | next"]
-        T2["tail"] --> X
-    end
+```
+NULL <-- [10] <--> [20] <--> [30] --> NULL
+          ^                   ^
+         head                tail
 ```
 
-### Prepend (`dll_prepend`)
+- The first node's `prev` and the last node's `next` are `NULL`.
+- If A's `next` is B, then B's `prev` must be A. Every operation keeps this rule.
+- In an empty list, both `head` and `tail` are `NULL`.
 
-1. New node's `next` = current head.
-2. Current head's `prev` = new node.
-3. `head` = new node.
+To keep the next diagrams short, the `NULL` at the two ends is not drawn.
 
-`tail` does not change (unless the list was empty, see above). **O(1)**.
+## Operations
 
-```mermaid
-flowchart LR
-    H["head"] -. "3. head = new" .-> X["prev | 5 (new) | next"]
-    X -- "1. new.next = old head" --> A["prev | 10 | next"]
-    A -- "2. old head.prev = new" --> X
-    A <--> B["prev | 20 | next"]
-    T["tail"] --> B
+### Prepend: add at the beginning (`dll_prepend`)
+
+```
+Before:  [10] <--> [20]
+          ^         ^
+         head      tail
+
+After:   [5]  <--> [10] <--> [20]
+          ^                   ^
+         head                tail
+         (new)
 ```
 
-### Append (`dll_append`)
+1. The new node's `next` points to the old head.
+2. The old head's `prev` points to the new node.
+3. `head` points to the new node.
 
-The mirror image of prepend, working on the `tail` side:
+**O(1)**.
 
-1. New node's `prev` = current tail.
-2. Current tail's `next` = new node.
-3. `tail` = new node.
+### Append: add at the end (`dll_append`)
 
-Thanks to the `tail` pointer no traversal is needed: **O(1)**.
+```
+Before:  [10] <--> [20]
+          ^         ^
+         head      tail
 
-```mermaid
-flowchart LR
-    H["head"] --> A["prev | 10 | next"]
-    A <--> B["prev | 20 | next"]
-    B -- "2. old tail.next = new" --> X["prev | 30 (new) | next"]
-    X -- "1. new.prev = old tail" --> B
-    T["tail"] -. "3. tail = new" .-> X
+After:   [10] <--> [20] <--> [30]
+          ^                   ^
+         head                tail
+                             (new)
 ```
 
-## Deletion by value (`dll_delete_node`)
+1. The new node's `prev` points to the old tail.
+2. The old tail's `next` points to the new node.
+3. `tail` points to the new node.
 
-1. Walk from the head until `current` holds the value. If you reach `NULL`, return `false`.
-2. Unlink `current` by fixing its **left side** and its **right side** independently.
-3. Free `current` and return `true`.
+No walking needed, thanks to `tail`: **O(1)**.
 
-Finding the node is O(n), but the unlink is **O(1)**: thanks to `prev`, the node already knows both neighbours, so no extra pointer has to be kept while walking.
+### Adding to an empty list
 
-The two sides are handled separately:
+The only node is both the first and the last:
 
-| Side | If a neighbour exists | If there is no neighbour |
-|---|---|---|
-| **Left** | `current.prev.next = current.next` | `current` is the head: `head = current.next` |
-| **Right** | `current.next.prev = current.prev` | `current` is the tail: `tail = current.prev` |
+```
+Before:  (empty)    head = NULL, tail = NULL
 
-### Middle node
-
-Both neighbours exist, so they are linked directly to each other:
-
-```mermaid
-flowchart LR
-    H["head"] --> A["prev | 10 | next"]
-    A -. "prev.next = current.next" .-> C["prev | 30 | next"]
-    C -. "next.prev = current.prev" .-> A
-    A --- B["prev | 20 | next<br/>(current, to delete)"]
-    B --- C
-    T["tail"] --> C
-    style B stroke-dasharray: 5 5
+After:   [10]
+          ^
+         head and tail
 ```
 
-### Head or tail
+### Delete by value (`dll_delete_node`)
 
-- **Deleting the head**: there is no left neighbour, so `head` moves to the next node, and that node's `prev` becomes `NULL`.
-- **Deleting the tail**: there is no right neighbour, so `tail` moves to the previous node, and that node's `next` becomes `NULL`.
+Example: delete 20.
 
-```mermaid
-flowchart LR
-    subgraph "Delete head (10)"
-        H1["head"] -. "head = current.next" .-> B1["prev | 20 | next"]
-        A1["prev | 10 | next<br/>(deleted)"] --- B1
-        B1 -. "prev = NULL" .-> N1(["NULL"])
-    end
-    subgraph "Delete tail (30)"
-        T2["tail"] -. "tail = current.prev" .-> B2["prev | 20 | next"]
-        B2 --- C2["prev | 30 | next<br/>(deleted)"]
-        B2 -. "next = NULL" .-> N2(["NULL"])
-    end
-    style A1 stroke-dasharray: 5 5
-    style C2 stroke-dasharray: 5 5
+```
+Before:  [10] <--> [20] <--> [30]
+          ^                   ^
+         head                tail
+
+After:   [10] <--> [30]
+          ^         ^
+         head      tail
 ```
 
-### Only node
+1. Walk from the head until you find the value. If it is not there, return `false`.
+2. Link its two neighbours to each other.
+3. Free the node.
 
-When the node is both head and tail, both "no neighbour" branches apply: `head = current.next` gives `NULL`, and `tail = current.prev` gives `NULL`. The list is correctly left **empty**, with no special case needed.
+Finding the node is **O(n)**, but unlinking it is **O(1)**: the node already knows both neighbours.
 
-```mermaid
-flowchart LR
-    subgraph Before
-        H1["head"] --> X["prev | 10 | next"]
-        T1["tail"] --> X
-    end
-    subgraph After
-        H2["head"] --> N(["NULL"])
-        T2["tail"] --> N
-    end
+When a neighbour is missing, `head` or `tail` moves instead:
+
+| Deleted node | What changes |
+|---|---|
+| Middle | The two neighbours are linked together |
+| Head | `head` moves to the next node |
+| Tail | `tail` moves to the previous node |
+| Only node | `head` and `tail` become `NULL` |
+
+### Remove the head (`dll_remove_head`)
+
+```
+Before:  [10] <--> [20] <--> [30]
+          ^                   ^
+         head                tail
+
+After:   [20] <--> [30]               out = 10
+          ^         ^
+         head      tail
 ```
 
-## Destroy (`dll_destroy`)
+Moves `head` forward, frees the old node and gives its value back through `out`. No search needed: **O(1)**.
 
-Walk from the head, saving `next` **before** freeing each node (a freed node must not be read), then free the list itself. **O(n)**.
+### Destroy (`dll_destroy`)
+
+Frees the nodes one by one, then the list. Each node's `next` must be saved **before** freeing the node.
 
 ## Complexity
 
-| Operation | Time | Notes |
+| Operation | Time | Why |
 |---|---|---|
-| Access / search by value | O(n) | Walk from head (or from tail) |
-| Prepend | O(1) | Uses `head` |
-| Append | O(1) | Uses `tail` |
-| Delete by value | O(n) | O(n) search + O(1) unlink |
-| Delete given a node pointer | O(1) | Both neighbours are known through `prev` and `next` |
-| Delete first / last node | O(1) | Through `head` / `tail` |
-| Destroy | O(n) | Every node is freed |
-| Extra memory per node | 2 pointers | `prev` and `next` |
+| Prepend | O(1) | Only touches the head |
+| Append | O(1) | Only touches the tail |
+| Search / delete by value | O(n) | Walks from the head |
+| Read / remove the head | O(1) | Only touches the head |
+| Is empty | O(1) | Checks the head |
+| Print / destroy | O(n) | Visits every node |
 
 ## Singly vs doubly
 
 | | Singly | Doubly |
 |---|---|---|
 | Pointers per node | 1 (`next`) | 2 (`prev`, `next`) |
-| List pointers | `head` | `head`, `tail` |
 | Append | O(n) | O(1) |
-| Unlink a known node | O(n) (needs predecessor) | O(1) |
-| Backward traversal | Not possible | Yes, from `tail` via `prev` |
+| Unlink a known node | O(n) | O(1) |
+| Walk backward | No | Yes |
+
+In short: a doubly linked list uses **more memory** to be **faster and more flexible**.
