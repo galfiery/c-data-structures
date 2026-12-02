@@ -43,6 +43,8 @@ Each note explains a data structure conceptually, with diagrams of its layout an
   - [Doubly linked list](docs/linked-lists/DOUBLY-LINKED-LIST.md)
 - **Stack**
   - [Stack](docs/stack/STACK.md)
+- **Queue**
+  - [Queue](docs/queue/QUEUE.md)
 
 ## Requirements
 
