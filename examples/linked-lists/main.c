@@ -26,5 +26,10 @@ int main(void) {
     dll_prepend(doubly_list, 87);
     dll_prepend(doubly_list, 34);
     dll_print(doubly_list);
+
+    printf("--- Doubly linked list without 87 --- \n");
+
+    dll_delete_node(doubly_list, 87);
+    dll_print(doubly_list);
     dll_destroy(doubly_list);
 }
