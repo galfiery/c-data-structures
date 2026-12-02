@@ -4,8 +4,6 @@ A **doubly linked list** is a sequence of nodes where each node stores a value a
 
 Compared with a singly linked list, every node costs one extra pointer, but in return the list can be walked in both directions, both ends can be reached in O(1), and a node can be unlinked without searching for its predecessor.
 
-> Implementation: [`linked-lists/include/doubly_linked_list.h`](../../../linked-lists/include/doubly_linked_list.h)
-
 ## Node layout
 
 Each node holds `prev`, `data` and `next`. The list holds `head` and `tail`. The first node's `prev` and the last node's `next` are `NULL`.

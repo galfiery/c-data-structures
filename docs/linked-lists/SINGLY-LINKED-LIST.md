@@ -4,8 +4,6 @@ A **singly linked list** is a sequence of nodes where each node stores a value a
 
 Nodes are allocated one by one on the heap, so the list grows and shrinks freely, but there is no random access: to reach the *i*-th element you have to walk from the head.
 
-> Implementation: [`linked-lists/include/singly_linked_list.h`](../../../linked-lists/include/singly_linked_list.h)
-
 ## Node layout
 
 Each node holds `data` and `next`. The list holds only `head`.
