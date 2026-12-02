@@ -10,11 +10,11 @@ typedef struct singly_linked_list {
 } singly_linked_list;
 
 /**
- * Creates a list with a single node holding first_node_data.
+ * Creates an empty list.
  * Returns NULL if memory allocation fails.
  * Complexity: O(1).
  */
-singly_linked_list *sll_create(int first_node_data);
+singly_linked_list *sll_create(void);
 
 /**
  * Frees the list and all of its nodes.
@@ -24,14 +24,14 @@ void sll_destroy(singly_linked_list *list);
 
 /**
  * Inserts a new node holding data at the beginning of the list.
- * Does nothing if list is NULL or memory allocation fails.
+ * Returns true on success, false if list is NULL or memory allocation fails.
  * Complexity: O(1).
  */
 bool sll_prepend(singly_linked_list *list, int data);
 
 /**
  * Inserts a new node holding data at the end of the list.
- * Does nothing if list is NULL or memory allocation fails.
+ * Returns true on success, false if list is NULL or memory allocation fails.
  * Complexity: O(n).
  */
 bool sll_append(singly_linked_list *list, int data);
@@ -40,7 +40,7 @@ bool sll_append(singly_linked_list *list, int data);
  * Prints the value of each node, one per line, from head to tail.
  * Complexity: O(n).
  */
-void sll_print(singly_linked_list *list);
+void sll_print(const singly_linked_list *list);
 
 /**
  * Removes the first node whose data equals the given value.
@@ -49,5 +49,27 @@ void sll_print(singly_linked_list *list);
  * Complexity: O(n).
  */
 bool sll_delete_node(singly_linked_list *list, int data);
+
+/**
+ * Removes the first node of the list and stores its data in *out.
+ * Returns true if a node was removed, false if list or out is NULL,
+ * or the list is empty. On failure, *out is left unchanged.
+ * Complexity: O(1).
+ */
+bool sll_remove_head(singly_linked_list *list, int *out);
+
+/**
+ * Returns true if the list has no nodes or is NULL, false otherwise.
+ * Complexity: O(1).
+ */
+bool sll_is_empty(const singly_linked_list *list);
+
+/**
+ * Stores the data of the first node in *out without removing the node.
+ * Returns true on success, false if list or out is NULL, or the list
+ * is empty. On failure, *out is left unchanged.
+ * Complexity: O(1).
+ */
+bool sll_get_head(const singly_linked_list *list, int *out);
 
 #endif
