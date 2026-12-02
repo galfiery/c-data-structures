@@ -1,6 +1,7 @@
 #include "singly_linked_list.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <stdbool.h>
 
 typedef struct node_sll {
     int data;
@@ -67,37 +68,38 @@ void sll_destroy(singly_linked_list *list) {
     free(list);
 }
 
-void sll_prepend(singly_linked_list *list, int data) {
+bool sll_prepend(singly_linked_list *list, int data) {
     if (list == NULL) {
-        return;
+        return false;
     }
     
     node_sll *nb = create_node(data);
 
     if (nb == NULL) {
-        return;
+        return false;
     }
 
     nb->next = list->head;
     list->head = nb;
+    return true;
 }
 
-void sll_append(singly_linked_list *list, int data) {
+bool sll_append(singly_linked_list *list, int data) {
     if (list == NULL) {
-        return;
+        return false;
     }
 
     node_sll *nb = create_node(data);
 
     if (nb == NULL) {
-        return;
+        return false;
     }
 
     node_sll *node = list->head;
 
     if (node == NULL) {
         list->head = nb;
-        return;
+        return true;
     }
 
     while(node->next != NULL) {
@@ -105,6 +107,7 @@ void sll_append(singly_linked_list *list, int data) {
     }
 
     node->next = nb;
+    return true;
 }
 
 void sll_print(singly_linked_list *list) {
@@ -121,4 +124,31 @@ void sll_print(singly_linked_list *list) {
         printf("%d \n", head->data);
         head = head->next;
     }
+}
+
+bool sll_delete_node(singly_linked_list *list, int data) {
+    if (list == NULL) {
+        return false;
+    }
+    node_sll *current = list->head;
+    if (current == NULL) {
+        return false;
+    }
+    if (current->data == data) {
+        list->head = current->next;
+        free(current);
+        return true;
+    }
+    node_sll *prev = NULL;
+    while (current != NULL && current->data != data) {
+        prev = current;
+        current = current->next;
+    }
+    if (current == NULL) {
+        return false;
+    }
+
+    prev->next = current->next;
+    free(current);
+    return true;
 }

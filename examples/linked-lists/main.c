@@ -13,6 +13,11 @@ int main(void) {
     sll_prepend(singly_list, 21);
     sll_prepend(singly_list, 56);
     sll_print(singly_list);
+    sll_delete_node(singly_list, 21);
+
+    printf("--- Signly linked list without 21 --- \n");
+
+    sll_print(singly_list);
     sll_destroy(singly_list);
 
     printf("--- Doubly linked list --- \n");
