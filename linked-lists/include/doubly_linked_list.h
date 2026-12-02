@@ -43,4 +43,11 @@ bool dll_append(doubly_linked_list *list, int data);
  */
 void dll_print(doubly_linked_list *list);
 
+/**
+ * Deletes the first node holding data.
+ * Returns false if list is NULL or data is not found.
+ * Complexity: O(n).
+ */
+bool dll_delete_node(doubly_linked_list *list, int data)
+
 #endif

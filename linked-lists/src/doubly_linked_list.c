@@ -116,3 +116,33 @@ void dll_print(doubly_linked_list *list) {
         node = node->next;
     }
 }
+
+bool dll_delete_node(doubly_linked_list *list, int data) {
+    if (list == NULL) {
+        return false;
+    }
+    node_dll *current = list->head;
+
+    while (current != NULL && current->data != data) {
+        current = current->next;
+    }
+
+    if (current == NULL) {
+        return false;
+    }
+
+    if (current->prev == NULL) {
+        list->head = current->next;
+    } else {
+        current->prev->next = current->next;
+    }
+
+    if (current->next == NULL) {
+        list->tail = current->prev;
+    } else {
+        current->next->prev = current->prev;
+    }
+
+    free(current);
+    return true;
+}
