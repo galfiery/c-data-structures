@@ -25,12 +25,7 @@ static node_dll *create_node(int data) {
     return node;
 }
 
-/**
- * Allocates a list with no nodes.
- * Returns NULL if memory allocation fails.
- * Complexity: O(1).
- */
-static doubly_linked_list *create_empty_list() {
+doubly_linked_list *dll_create(void) {
     doubly_linked_list *list = malloc(sizeof(*list));
     if (list == NULL) {
         return NULL;
@@ -38,21 +33,6 @@ static doubly_linked_list *create_empty_list() {
 
     list->head = NULL;
     list->tail = NULL;
-    return list;
-}
-
-doubly_linked_list *dll_create(int first_node_data) {
-    doubly_linked_list *list = create_empty_list();
-    if (list == NULL) {
-        return NULL;
-    }
-    node_dll *node = create_node(first_node_data);
-    if (node == NULL) {
-        free(list);
-        return NULL;
-    }
-    list->head = node;
-    list->tail = node;
     return list;
 }
 
@@ -145,4 +125,32 @@ bool dll_delete_node(doubly_linked_list *list, int data) {
 
     free(current);
     return true;
+}
+
+bool dll_remove_head(doubly_linked_list *list, int *out) {
+    if (list == NULL || out == NULL || list->head == NULL) {
+        return false;
+    }
+    node_dll *old_head = list->head;
+    *out = old_head->data;
+    list->head = old_head->next;
+    if (list->head != NULL) {
+        list->head->prev = NULL;
+    } else {
+        list->tail = NULL;
+    }
+    free(old_head);
+    return true;
+}
+
+bool dll_get_head(const doubly_linked_list *list, int *out) {
+    if (list == NULL || out == NULL || list->head == NULL) {
+        return false;
+    }
+    *out = list->head->data;
+    return true;
+}
+
+bool dll_is_empty(const doubly_linked_list *list) {
+    return list == NULL || list->head == NULL;
 }
