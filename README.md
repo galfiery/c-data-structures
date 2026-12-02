@@ -19,6 +19,8 @@ The repository is organized into independent **modules**, one per data structure
 c-data-structures/
 ├── Makefile               # Builds every module and example
 ├── LICENSE
+├── docs/                  # Study notes with diagrams, one folder per module
+│   └── <module>/
 ├── <module>/              # One folder per data structure family
 │   ├── include/           # Public headers (the module's API)
 │   └── src/               # Implementation files
@@ -30,6 +32,17 @@ c-data-structures/
 - `include/` contains the public interface of a module.
 - `src/` contains its implementation. Internal types and helper functions stay private to the source files whenever possible.
 - `examples/<module>/main.c` is a small program that shows how to use the module.
+- `docs/<module>/` contains short study notes on the module's data structures, with diagrams and complexity tables.
+
+## Documentation
+
+Each note explains a data structure conceptually, with diagrams of its layout and main operations, and a summary of their complexity.
+
+- **Linked lists**
+  - [Singly linked list](docs/linked-lists/SINGLY-LINKED-LIST.md)
+  - [Doubly linked list](docs/linked-lists/DOUBLY-LINKED-LIST.md)
+- **Stack**
+  - [Stack](docs/stack/STACK.md)
 
 ## Requirements
 
@@ -78,6 +91,7 @@ Each module's `include/` folder is added to the include path, so headers can be 
 2. Add an example program in `examples/<module>/main.c`. The folder name must match the module name.
 3. Add the module to the `MODULES` variable in the `Makefile`.
 4. Run `make`.
+5. Optionally, add a study note in `docs/<module>/` and link it in the [Documentation](#documentation) section.
 
 ## Development environment
 
