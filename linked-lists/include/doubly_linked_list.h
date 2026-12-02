@@ -48,6 +48,6 @@ void dll_print(doubly_linked_list *list);
  * Returns false if list is NULL or data is not found.
  * Complexity: O(n).
  */
-bool dll_delete_node(doubly_linked_list *list, int data)
+bool dll_delete_node(doubly_linked_list *list, int data);
 
 #endif
