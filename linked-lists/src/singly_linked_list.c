@@ -28,7 +28,7 @@ static node_sll *create_node(int data) {
  * Returns NULL if memory allocation fails.
  * Complexity: O(1).
  */
-static singly_linked_list *create_empty_list() {
+singly_linked_list *sll_create(void) {
     singly_linked_list *list = malloc(sizeof(*list));
     if (list == NULL) {
         return NULL;
@@ -38,32 +38,15 @@ static singly_linked_list *create_empty_list() {
     return list;
 }
 
-singly_linked_list *sll_create(int first_node_data) {
-    singly_linked_list *list = create_empty_list();
-
-    if (list == NULL) {
-        return NULL;
-    }
-
-    sll_append(list, first_node_data);
-
-    if (list->head == NULL) {
-        free(list);
-        return NULL;
-    }
-
-    return list;
-}
-
 void sll_destroy(singly_linked_list *list) {
     if (list == NULL) {
         return;
     }
-    node_sll *b = list->head;
-    while (b != NULL) {
-        node_sll *next = b->next;
-        free(b);
-        b = next;
+    node_sll *current = list->head;
+    while (current) {
+        node_sll *next = current->next;
+        free(current);
+        current = next;
     }
     free(list);
 }
@@ -73,14 +56,14 @@ bool sll_prepend(singly_linked_list *list, int data) {
         return false;
     }
     
-    node_sll *nb = create_node(data);
+    node_sll *new_node = create_node(data);
 
-    if (nb == NULL) {
+    if (new_node == NULL) {
         return false;
     }
 
-    nb->next = list->head;
-    list->head = nb;
+    new_node->next = list->head;
+    list->head = new_node;
     return true;
 }
 
@@ -89,16 +72,16 @@ bool sll_append(singly_linked_list *list, int data) {
         return false;
     }
 
-    node_sll *nb = create_node(data);
+    node_sll *new_node = create_node(data);
 
-    if (nb == NULL) {
+    if (new_node == NULL) {
         return false;
     }
 
     node_sll *node = list->head;
 
     if (node == NULL) {
-        list->head = nb;
+        list->head = new_node;
         return true;
     }
 
@@ -106,23 +89,20 @@ bool sll_append(singly_linked_list *list, int data) {
         node = node->next;
     }
 
-    node->next = nb;
+    node->next = new_node;
     return true;
 }
 
-void sll_print(singly_linked_list *list) {
+void sll_print(const singly_linked_list *list) {
     if (list == NULL) {
         return;
     }
 
-    node_sll *head = list->head;
-    if (head == NULL) {
-        return;
-    }
+    node_sll *current = list->head;
 
-    while (head != NULL) {
-        printf("%d \n", head->data);
-        head = head->next;
+    while (current != NULL) {
+        printf("%d \n", current->data);
+        current = current->next;
     }
 }
 
@@ -150,5 +130,31 @@ bool sll_delete_node(singly_linked_list *list, int data) {
 
     prev->next = current->next;
     free(current);
+    return true;
+}
+
+bool sll_remove_head(singly_linked_list *list, int *out) {
+    if (list == NULL || list->head == NULL || out == NULL) {
+        return false;
+    }
+    node_sll *old_head = list->head;
+    *out = old_head->data;
+    list->head = old_head->next;
+    free(old_head);
+    return true;
+}
+
+bool sll_is_empty(const singly_linked_list *list) {
+    if (list == NULL || list->head == NULL) {
+        return true;
+    }
+    return false;
+}
+
+bool sll_get_head(const singly_linked_list *list, int *out) {
+    if (list == NULL || out == NULL || list->head == NULL) {
+        return false;
+    }
+    *out = list->head->data;
     return true;
 }
